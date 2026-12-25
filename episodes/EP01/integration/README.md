@@ -12,7 +12,7 @@ Tạo Stage.blend theo studio/README.md. Lệnh Blender đọc camera từ cản
 
 ## Dữ liệu trung gian của Codex
 
-Dùng mảng JSON hoặc object chứa shots hay cues. Nếu có fps và frame_end thì phải là 20 và 740. Các mốc tính cả hai đầu, dùng start/end hoặc start_frame/end_frame. Đây là ví dụ kiểm thử. Chờ dữ liệu từ #2 và #3 để viết adapter phù hợp.
+Dùng mảng JSON hoặc object chứa shots hay cues. Nếu có fps và frame_end thì phải là 20 và 740. Các mốc tính cả hai đầu, dùng start/end hoặc start_frame/end_frame. Đây là ví dụ kiểm thử. Đã có adapter riêng cho dữ liệu camera của PR #5. Còn chờ dữ liệu thoại #2.
 
 ```json
 {"shots":[{"start":1,"end":360,"camera":"01_Hero"},{"start":361,"end":500,"kind":"insert"},{"start":501,"end":740,"camera":"09_Mia"}]}
@@ -23,3 +23,33 @@ Dùng mảng JSON hoặc object chứa shots hay cues. Nếu có fps và frame_e
 ```
 
 Thiếu kind trên cue được hiểu là thoại. Không cho lời thoại lấn vùng insert. Kiểm tra lịch, không phân tích âm thanh, nội dung thoại hay va chạm trong cảnh. Không yêu cầu agent khác đổi schema.
+
+
+## Chuyển dữ liệu camera
+
+Chạy từ gốc repo. Adapter đọc JSON theo cấu trúc ở [PR #5](https://github.com/Qyroven/short-ytb/pull/5), không import module Blender. Camera của marker insert chỉ để tham chiếu. Adapter bỏ tên này khỏi bản dựng và giữ mốc thật để timeline kiểm tra. Không dùng kết quả chuyển đổi thay cho bước kiểm tra timeline.
+
+```sh
+mkdir -p build/ep01
+python3 episodes/EP01/integration/camera_adapter.py episodes/EP01/camera/shots.json > build/ep01/edit.json
+python3 episodes/EP01/integration/timeline.py build/ep01/edit.json path/to/normalized-cues.json
+```
+
+Chờ camera vào main mới có đường dẫn đầu vào trên. Thay đường dẫn cues bằng dữ liệu đã chuẩn hóa theo ví dụ. Chưa xác minh định dạng thoại thật.
+
+## Ghép hình và hiệu ứng âm thanh
+
+Cần Python 3, FFmpeg có libx264, AAC và ffprobe. Dùng [hướng dẫn Bút Trắng](../README.md) tạo frames/ và foley.wav. Thư mục stage/ chứa ảnh PNG của cảnh phòng vẽ, giữ số thứ tự toàn tập 0001–0360 và 0501–0740. Có thể bỏ qua render 361–500. Nếu các hình này tồn tại trong stage/ thì công cụ cũng không đọc chúng. Kiểm tra timeline trước khi ghép.
+
+```sh
+python3 episodes/EP01/integration/assemble.py build/ep01/stage build/ep01/frames build/ep01/foley.wav build/ep01/edit.mp4
+```
+
+- Insert dùng đúng 0001–0140, cùng tỷ lệ khung hình với Stage. Công cụ đổi kích thước insert theo Stage và yêu cầu hai chiều Stage là số chẵn. Hình 0001 vào frame 361, hình 0140 vào 500, tiếp tục từ 501.
+- WAV mono PCM16 48 kHz dài đúng 7 giây. Hiệu ứng bắt đầu ở giây 18. Chưa phối giọng hoặc nhạc. Chỉ dùng nguồn đã kiểm tra không có lời thoại.
+- Dùng thư mục đầu ra có sẵn hỗ trợ hard link. Tạo ba dãy tạm bằng liên kết cứng hoặc sao chép nếu khác ổ. Chỉ xuất tên MP4 mới sau khi ffprobe đếm đủ 740 hình, đúng 20 fps và cả hai luồng dài 37 giây. Không ghi đè.
+- Kiểm thử riêng trong thư mục integration bằng `python3 -m unittest -v test_assemble test_camera_adapter`. Bài kiểm thử giải mã MP4 cần FFmpeg và ffprobe, chạy cả hai trường hợp có và không có ảnh Stage ở vùng insert. Kiểm tra màu từng frame và vị trí hai xung thử ở đầu và cuối đoạn âm thanh.
+
+### Bàn giao 26/12/2026
+
+Codex đã thử trên Blender 4.3.2 và FFmpeg 7.1.6 với Stage dựng từ main 83b8a0c. Kiểm tra tên khớp hai bên của Mia/Leo và ba đèn Area. Để thử đường ghép khi chưa có acting và camera trên main, render hai ảnh tĩnh thử ở 360 (08_Crayon) và 501 (01_Hero), lặp tương ứng 360 và 240 lần, dùng 140 PNG Bút Trắng gốc cùng foley.wav. Kết quả 960×540 đạt 740 hình, 37 giây. Đối chiếu ảnh giải mã tại 360/361/500/501 với nguồn và kiểm tra vị trí âm thanh. Đây là kiểm tra kỹ thuật. Còn thiếu diễn xuất, các góc máy động và thoại của tập. Không đưa đầu ra vào Git.

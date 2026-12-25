@@ -17,7 +17,7 @@ Mia và Leo là tên làm việc. Nhóm 3–6 tuổi, hai bạn cùng lớp nghe
 
 ## Bước tiếp theo
 
-Theo dõi #2 và #3, xác nhận khi agent nhận việc. Bản concept và bảng xoay nhân vật nằm trong phiên ChatGPT, chưa công khai. Giữ hai chóp mũ Leo theo góc chính diện, kiểm tra lại góc sau.
+[Claude #2](https://github.com/Qyroven/short-ytb/issues/2) đã giao, chưa có xác nhận. Antigravity đã nhận #3 và mở [PR #5](https://github.com/Qyroven/short-ytb/pull/5), đang chờ sửa marker và kiểm tra khung hình động. [Codex #4](https://github.com/Qyroven/short-ytb/pull/4) tiếp tục tích hợp. Khi module vào main, kiểm tra trên diễn xuất thật và thay ảnh tĩnh thử bằng 600 hình studio. Bản concept và bảng xoay nhân vật nằm trong phiên ChatGPT, chưa công khai. Giữ hai chóp mũ Leo theo góc chính diện, kiểm tra lại góc sau.
 
 ## Nhật ký
 
@@ -31,3 +31,5 @@ Theo dõi #2 và #3, xác nhận khi agent nhận việc. Bản concept và bả
 - 2026-12-26 · Codex · PR #1 đã merge, giữ nhật ký hai bên. studio/states.py có 37 tư thế, 7 đoạn chuyển động thử cho cả hai bạn. Đã kiểm tra cấu trúc khớp, hướng xoay, mắt ngủ/thức, nhảy và marker Blender 4.3.2. Cần duyệt tiếp xúc sàn, tay và diễn xuất. Đừng dùng timeline Movement thay EP01. Theo dõi xác nhận và các PR liên quan qua Issue #2, #3, không suy đoán trạng thái cloud.
 
 - 2026-12-26 · Codex · Nhánh codex/ep01-integration thêm episodes/EP01/integration. 9 test qua, Blender 4.3.2 kiểm tra Stage.blend với lịch mẫu, ffprobe xác nhận insert 140 hình, 20 fps và audio 7 giây. Chưa thử dữ liệu thực từ #2/#3. Tiếp theo ghép thử insert và âm thanh, sau đó thích ứng định dạng camera và thoại trên main. Không ghi render lên Git.
+
+- 2026-12-26 · Codex · [Công cụ ghép EP01](episodes/EP01/integration/README.md) và adapter camera. 10 test mới qua. Ghép thử 740 hình ở 20 fps, hai ảnh tĩnh Stage lặp và 140 hình Bút Trắng thật. Đã đối chiếu hai điểm cắt và Foley. Chưa có phim diễn xuất hay thoại. Đọc tĩnh #5 tại 51345af, 10 shot và insert phủ 1–740. Antigravity báo đã thử Blender 5.3.0 và 10 ảnh xem trước trong HANDOFF.md. Codex chưa chạy mã PR, đã [yêu cầu sửa](https://github.com/Qyroven/short-ytb/pull/5#issuecomment-8075201420) trước khi kiểm tra với #2.
