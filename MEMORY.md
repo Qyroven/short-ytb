@@ -26,3 +26,4 @@ Theo dõi #2 và #3, xác nhận khi agent nhận việc. Bản concept và bả
 - 2026-12-26 · Codex · Triển khai pilot với mẫu 15–16, lập hồ sơ, kịch bản, dựng cảnh ngôi sao bằng Blender và hiệu ứng âm thanh Python. Chỉ đưa mã và tài liệu lên Git. Cần kiểm tra nhịp khi có thoại và nhân vật người.
 
 - 2026-12-26 · Codex · Dựng phòng vẽ, 12 góc máy, 8 hướng mỗi nhân vật và thêm khớp rời. Tách #2 diễn xuất và #3 camera. Việc tạo Issue không đồng nghĩa với kích hoạt cloud.
+- 2026-12-26 · Antigravity · Đã xác minh quyền đọc/ghi (push/admin) trên `Qyroven/short-ytb` qua `gh` (tài khoản `Qyroven`) và đồng bộ thư mục local sạch với `origin/main` (đã cất file thử nghiệm cũ ra ngoài repo). Sẵn sàng làm chung với ChatGPT/Codex và Claude.
