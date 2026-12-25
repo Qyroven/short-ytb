@@ -53,3 +53,21 @@ Trước khi đặt một pose riêng trên timeline đã có chuyển động, 
 ## Bàn giao cloud
 
 [Claude](../ops/claude.md) và [Antigravity](../ops/antigravity.md) là hai bản chỉ dẫn khi tạo tác vụ cloud bằng tài khoản của chủ dự án. File trong Git không kích hoạt dịch vụ.
+
+## Tiếp xúc sàn theo từng frame
+
+Chạy trong build/studio sau khi tạo Stage.blend và Movement.blend. Để trống tên Grounded.blend. Lệnh thứ hai xuất bản sao đã chỉnh, hai lệnh kiểm tra không lưu thay đổi vào cảnh.
+
+```sh
+blender -b Stage.blend --disable-autoexec --python-exit-code 1 -P ../../studio/check_stage_contact.py
+blender -b Movement.blend --disable-autoexec --python-exit-code 1 -P ../../studio/ground_showcase.py
+blender -b Grounded.blend --disable-autoexec --python-exit-code 1 -P ../../studio/check_motion.py -P ../../studio/check_contact.py
+```
+
+- `states.pose` đặt độ cao ở tư thế chính. Khi các khớp xoay giữa hai mốc, điểm thấp nhất có thể đổi từ chân sang thân hoặc tóc. Nội suy vị trí gốc không tự bù được đổi điểm tựa này.
+- `contact.measure(scene, tags, start, end)` lấy cặp (Z thấp nhất, Z gốc) theo nhân vật và frame, tính cả hai đầu. Dùng mesh sau modifier và tọa độ thế giới. Hộp bao chỉ dùng để bỏ qua các mesh chắc chắn ở cao hơn điểm thấp nhất.
+- Gọi `contact.bake` sau khi hoàn tất chuyển động, trên bản sao. Truyền `floor_z` theo mặt phẳng thật và `airborne` là ánh xạ từng tên sang tập frame không cần chạm đất. Chỉ ghi khóa location Z của gốc. Trong lúc bay chỉ nâng nếu xuyên sàn. Dùng cả khoảng chuyển động vì thêm khóa có thể ảnh hưởng nội suy ngoài đoạn.
+- Demo có mặt sàn ở −0,004 m và đoạn bay 349–360. Hai giá trị này chỉ áp dụng cho Movement. Sàn gỗ Stage ở −0,001 m. Khi tích hợp EP01 phải xác định đoạn bay hoặc điểm tựa khác từ diễn xuất thật. Kiểm tra lại tay, mắt và bố cục sau khi nâng hạ nhân vật.
+- Giới hạn hiện tại gồm gốc không có parent hay constraint, mesh cứng hiện khi render, sàn phẳng, kiểm tra frame nguyên. Chưa giải quyết trượt ngang, khóa từng bàn chân, đường cong, ghế, va chạm với bàn hay khác biệt modifier giữa viewport và render.
+
+Bài thử Stage kiểm tra hai rig tĩnh ở 740 frame. Demo kiểm tra từng nhân vật trên 475 frame tiếp đất với ngưỡng 0,1 mm và 12 frame nhảy. Sau khi mở lại file, check_contact.py duyệt toàn bộ đỉnh mesh tại 18 mốc mỗi nhân vật, kiểm tra cả chuỗi Hip → Knee → Ankle và chân đỡ tại các mốc đứng, chạy, lấy đà, tiếp đất.

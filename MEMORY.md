@@ -2,7 +2,7 @@
 
 ## Trạng thái hiện tại
 
-Dùng [mẫu 15 và 16](universe/CAST.md) làm cặp chính cho pilot. [EP01](episodes/EP01/README.md) có kịch bản nháp 37 giây và mã dựng riêng cảnh Bút Trắng 7 giây. Đã có mẫu 3D khớp rời của hai bạn trong [studio](studio/README.md). Chưa có tập hoàn chỉnh.
+Dùng [mẫu 15 và 16](universe/CAST.md) làm cặp chính cho pilot. [EP01](episodes/EP01/README.md) có kịch bản nháp 37 giây và mã dựng riêng cảnh Bút Trắng 7 giây. Đã có mẫu 3D khớp rời của hai bạn trong [studio](studio/README.md). Đã có [công cụ chỉnh tiếp xúc sàn](studio/README.md#tiếp-xúc-sàn-theo-từng-frame) trên nhánh Codex. Chưa có tập hoàn chỉnh.
 
 ## Hướng đã chọn và sở thích
 
@@ -33,3 +33,5 @@ Mia và Leo là tên làm việc. Nhóm 3–6 tuổi, hai bạn cùng lớp nghe
 - 2026-12-26 · Codex · Nhánh codex/ep01-integration thêm episodes/EP01/integration. 9 test qua, Blender 4.3.2 kiểm tra Stage.blend với lịch mẫu, ffprobe xác nhận insert 140 hình, 20 fps và audio 7 giây. Chưa thử dữ liệu thực từ #2/#3. Tiếp theo ghép thử insert và âm thanh, sau đó thích ứng định dạng camera và thoại trên main. Không ghi render lên Git.
 
 - 2026-12-26 · Codex · [Công cụ ghép EP01](episodes/EP01/integration/README.md) và adapter camera. 10 test mới qua. Ghép thử 740 hình ở 20 fps, hai ảnh tĩnh Stage lặp và 140 hình Bút Trắng thật. Đã đối chiếu hai điểm cắt và Foley. Chưa có phim diễn xuất hay thoại. Đọc tĩnh #5 tại 51345af, 10 shot và insert phủ 1–740. Antigravity báo đã thử Blender 5.3.0 và 10 ảnh xem trước trong HANDOFF.md. Codex chưa chạy mã PR, đã [yêu cầu sửa](https://github.com/Qyroven/short-ytb/pull/5#issuecomment-8075201420) trước khi kiểm tra với #2.
+
+- 2026-12-26 · Codex · PR #4 thêm studio/contact.py và kiểm thử Blender 4.3.2. Demo Movement xuyên sàn tối đa 85,253 mm khi chuyển tư thế, hở tới 53,861 mm ngoài đoạn nhảy. Grounded.blend đạt sai số dưới 0,1 mm trên 475 frame tiếp đất mỗi nhân vật, giữ độ cao 12 frame bay. Mở lại file và kiểm tra 18 mốc mỗi nhân vật, so hình trước/sau ở 68, 131, 321. Stage tĩnh qua 740 frame, chưa áp dụng cho diễn xuất thật. Tiếp theo kiểm tra trượt chân ngang, tay với vật và hướng nhìn. Không dùng mốc nhảy của demo cho EP01.
