@@ -71,3 +71,38 @@ blender -b Grounded.blend --disable-autoexec --python-exit-code 1 -P ../../studi
 - Giới hạn hiện tại gồm gốc không có parent hay constraint, mesh cứng hiện khi render, sàn phẳng, kiểm tra frame nguyên. Chưa giải quyết trượt ngang, khóa từng bàn chân, đường cong, ghế, va chạm với bàn hay khác biệt modifier giữa viewport và render.
 
 Bài thử Stage kiểm tra hai rig tĩnh ở 740 frame. Demo kiểm tra từng nhân vật trên 475 frame tiếp đất với ngưỡng 0,1 mm và 12 frame nhảy. Sau khi mở lại file, check_contact.py duyệt toàn bộ đỉnh mesh tại 18 mốc mỗi nhân vật, kiểm tra cả chuỗi Hip → Knee → Ankle và chân đỡ tại các mốc đứng, chạy, lấy đà, tiếp đất.
+
+## Khóa chân ngang và kiểm tra tầm với
+
+Tạo lại Stage.blend bằng stage.py của cùng phiên bản để tờ giấy trắng có tên WhitePaper dưới Desk. Tờ xanh giữ tên NightPaper. Không dựa vào số thứ tự Block của bản cũ. Từ thư mục build/studio, chạy các kiểm thử sau trong tiến trình Blender riêng.
+
+```sh
+blender -b Stage.blend --disable-autoexec --python-exit-code 1 -P ../../studio/check_stage_support.py
+blender -b Movement.blend --disable-autoexec --python-exit-code 1 -P ../../studio/check_foot_lock.py -- --save
+blender -b Planted.blend --disable-autoexec --python-exit-code 1 -P ../../studio/check_foot_lock.py
+```
+
+Bỏ `-- --save` nếu chỉ cần kiểm thử. Bản sao Planted.blend tạo từ Movement.blend trong ví dụ này chỉ kiểm tra XY. Phép chỉnh Z là bước riêng. Không dùng mốc demo cho EP01.
+
+### Khóa vị trí đế giày
+
+Dùng trên bản sao sau khi xác định chân trụ và frame tiếp xúc. Ví dụ trong Blender khi đã thêm studio vào sys.path, với scene là cảnh demo đang mở
+
+```python
+from foot_lock import Hold, plan, bake_xy
+holds = [Hold(340, 348, 340), Hold(361, 370, 370)]
+positions = plan(scene, "Mia", 340, 370, holds)
+bake_xy(scene, "Mia", 340, 370, holds)
+```
+
+- Hold nhận frame đầu, cuối, frame neo và tùy chọn một bên như `("L",)`. Mặc định khóa hai chân. Chỉ dùng khi giày không xoay hoặc đổi tỷ lệ. Nếu hai chân cần độ dịch khác nhau vượt dung sai, công cụ báo lỗi trước khi ghi. Với động tác lăn gót hoặc xoay bàn chân cần giải pháp khác.
+- plan lấy mẫu trước khi chỉnh. bake_xy ghi riêng X/Y của gốc, pha dần phần bù giữa các đoạn, giữ vị trí tại hai đầu cửa sổ. Chừa khoảng pha nếu đầu hoặc cuối cần dịch. Cần duyệt lại tiếp xúc tay, camera, nội suy và đoạn nhảy vì toàn thân dịch ngang. Công cụ không tự tìm chân trụ, không xử lý IK hay mô phỏng chuyển động trên không.
+- Kiểm thử theo dõi cùng một đỉnh đế giày mỗi đoạn, kiểm tra độ cao, hướng gốc, góc khớp chân và vị trí ngoài cửa sổ trên 487 frame. Bốn đoạn demo là 50–62, 238–253, 340–348 và 361–370. Kiểm thử Stage mô phỏng riêng một chân trụ và hai neo xung đột trong bộ nhớ.
+
+### Kiểm tra tầm với
+
+Gọi `reach.measure(scene, "Leo", "R", "WhitePaper")` sau scene.frame_set ở mỗi mốc tiếp xúc. Kết quả tính theo mét trên mesh sau modifier.
+
+- arm_limit bằng tổng độ dài vai–khuỷu, khuỷu–cổ tay và khoảng cách từ cổ tay tới đỉnh bàn tay xa nhất. shoulder_distance là khoảng cách ngắn nhất từ vai đến bề mặt vật. shortfall dương chứng minh không thể chạm khi giữ nguyên vai và không kéo giãn tay. Giá trị 0 chưa chứng minh chạm được.
+- nearest_hand_vertex là khoảng cách nhỏ nhất từ các đỉnh bàn tay tới bề mặt vật, không phải khoảng cách chính xác giữa hai mesh. intersects kiểm tra giao mặt tam giác, không đo độ xuyên hay xác nhận cầm nắm tự nhiên. Cần xem hình và kiểm tra vật cản riêng.
+- Trên Stage ban đầu, vai phải Leo cách tờ trắng 471,69 mm trong khi tay vươn tối đa 325,70 mm. Cần di chuyển vai hoặc giấy trước lúc chạm. Kiểm thử kiểm tra cả hai tay và hai tờ giấy, sau đó tạm đặt giấy đi qua cổ tay để kiểm tra phát hiện giao mặt.
