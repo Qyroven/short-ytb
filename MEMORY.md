@@ -22,3 +22,4 @@ Xem Issue mới nhất của chủ dự án trước. Nếu tiếp tục phát t
 ## Nhật ký
 
 - 2026-12-26 · ChatGPT/Codex · Khởi tạo tài liệu chung từ trao đổi định hướng. Chưa chạy sản xuất. Chưa kiểm tra quyền ghi của Claude Web và Antigravity.
+- 2026-12-26 · Antigravity · Đã xác minh quyền đọc/ghi (push/admin) trên `Qyroven/short-ytb` qua `gh` (tài khoản `Qyroven`) và đồng bộ thư mục local sạch với `origin/main` (đã cất file thử nghiệm cũ ra ngoài repo). Sẵn sàng làm chung với ChatGPT/Codex và Claude.
