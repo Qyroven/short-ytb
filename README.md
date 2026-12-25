@@ -4,6 +4,8 @@
 
 ## Đang làm · EP01
 
+- [Studio dùng chung](studio/README.md) · phòng vẽ, camera và nhân vật Blender. [Claude #2](https://github.com/Qyroven/short-ytb/issues/2) · [Antigravity #3](https://github.com/Qyroven/short-ytb/issues/3)
+
 - [Hai nhân vật chính 15 và 16](universe/CAST.md) · Mia và Leo là tên làm việc.
 - [A Star of My Own](episodes/EP01/README.md) · Kịch bản thử và hướng dẫn dựng cảnh Bút Trắng bằng Blender và Python.
 

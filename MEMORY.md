@@ -2,7 +2,7 @@
 
 ## Trạng thái hiện tại
 
-Dùng [mẫu 15 và 16](universe/CAST.md) làm cặp chính cho pilot. [EP01](episodes/EP01/README.md) có kịch bản nháp 37 giây và mã dựng riêng cảnh Bút Trắng 7 giây. Chưa có model hoặc rig của hai bạn. Chưa có tập hoàn chỉnh.
+Dùng [mẫu 15 và 16](universe/CAST.md) làm cặp chính cho pilot. [EP01](episodes/EP01/README.md) có kịch bản nháp 37 giây và mã dựng riêng cảnh Bút Trắng 7 giây. Đã có mẫu 3D khớp rời của hai bạn trong [studio](studio/README.md). Chưa có tập hoàn chỉnh.
 
 ## Hướng đã chọn và sở thích
 
@@ -17,10 +17,12 @@ Mia và Leo là tên làm việc. Nhóm 3–6 tuổi, hai bạn cùng lớp nghe
 
 ## Bước tiếp theo
 
-Kiểm tra yêu cầu mới trên Issues. Ưu tiên dựng thử hai đầu nhân vật 15 và 16, kiểm tra góc nhìn xuống bàn, biểu cảm và miệng trước khi làm rig toàn thân. Bản concept và bảng xoay nhân vật nằm trong phiên ChatGPT, chưa công khai. Giữ hai chóp mũ Leo theo góc chính diện, kiểm tra lại góc sau.
+Theo dõi #2 và #3, xác nhận khi agent nhận việc. Bản concept và bảng xoay nhân vật nằm trong phiên ChatGPT, chưa công khai. Giữ hai chóp mũ Leo theo góc chính diện, kiểm tra lại góc sau.
 
 ## Nhật ký
 
 - 2026-12-26 · ChatGPT/Codex · Khởi tạo tài liệu chung từ trao đổi định hướng. Chưa chạy sản xuất. Chưa kiểm tra quyền ghi của Claude Web và Antigravity.
 
 - 2026-12-26 · Codex · Triển khai pilot với mẫu 15–16, lập hồ sơ, kịch bản, dựng cảnh ngôi sao bằng Blender và hiệu ứng âm thanh Python. Chỉ đưa mã và tài liệu lên Git. Cần kiểm tra nhịp khi có thoại và nhân vật người.
+
+- 2026-12-26 · Codex · Dựng phòng vẽ, 12 góc máy, 8 hướng mỗi nhân vật và thêm khớp rời. Tách #2 diễn xuất và #3 camera. Việc tạo Issue không đồng nghĩa với kích hoạt cloud.
