@@ -2,7 +2,7 @@
 
 ## Trạng thái hiện tại
 
-Đang phát triển ý tưởng cho một kênh hoạt hình 3D thiếu nhi quốc tế. Chưa chốt tạo hình, chưa có model Blender hay tập hoàn chỉnh được xác nhận trong repo. Mục tiêu là hoàn thành một vòng sản xuất rồi chuẩn hóa thành skill.
+Dùng [mẫu 15 và 16](universe/CAST.md) làm cặp chính cho pilot. [EP01](episodes/EP01/README.md) có kịch bản nháp 37 giây và mã dựng riêng cảnh Bút Trắng 7 giây. Chưa có model hoặc rig của hai bạn. Chưa có tập hoàn chỉnh.
 
 ## Hướng đã chọn và sở thích
 
@@ -13,12 +13,14 @@
 
 ## Đề xuất chưa chốt
 
-Tên Mia và Leo, khả năng nghe tiếng đồ vật, nhóm tuổi 3–6, thoại tiếng Anh và tập thử về bút trắng đều là phương án thảo luận. Chưa chọn tên kênh, quan hệ hai bạn, giọng, thời lượng và lịch đăng.
+Mia và Leo là tên làm việc. Nhóm 3–6 tuổi, hai bạn cùng lớp nghe được đồ vật, thoại Anh và câu chuyện Bút Trắng là lựa chọn thử của Codex. Chưa khóa thương hiệu, giọng hay lịch đăng.
 
 ## Bước tiếp theo
 
-Xem Issue mới nhất của chủ dự án trước. Nếu tiếp tục phát triển ý tưởng, đề xuất thử một cảnh ngắn để so cách hai bạn nhỏ dẫn chuyện với cách đồ vật tự kể. Kiểm tra xem trẻ có theo được hành động khi tắt tiếng và hai nhân vật có giọng điệu riêng hay chưa.
+Kiểm tra yêu cầu mới trên Issues. Ưu tiên dựng thử hai đầu nhân vật 15 và 16, kiểm tra góc nhìn xuống bàn, biểu cảm và miệng trước khi làm rig toàn thân. Bản concept và bảng xoay nhân vật nằm trong phiên ChatGPT, chưa công khai. Giữ hai chóp mũ Leo theo góc chính diện, kiểm tra lại góc sau.
 
 ## Nhật ký
 
 - 2026-12-26 · ChatGPT/Codex · Khởi tạo tài liệu chung từ trao đổi định hướng. Chưa chạy sản xuất. Chưa kiểm tra quyền ghi của Claude Web và Antigravity.
+
+- 2026-12-26 · Codex · Triển khai pilot với mẫu 15–16, lập hồ sơ, kịch bản, dựng cảnh ngôi sao bằng Blender và hiệu ứng âm thanh Python. Chỉ đưa mã và tài liệu lên Git. Cần kiểm tra nhịp khi có thoại và nhân vật người.

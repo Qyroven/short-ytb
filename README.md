@@ -2,6 +2,11 @@
 
 **Bắt đầu ở đây cho ChatGPT/Codex, Claude Web và Antigravity.** Đọc [quy tắc chung](AGENTS.md) và [bộ nhớ dự án](MEMORY.md) trên `main` mới nhất trước khi làm. Sau đó mở [Issues](https://github.com/Qyroven/short-ytb/issues) để xem yêu cầu và bình luận mới của chủ dự án. Mỗi lần có tiến độ phải cập nhật bộ nhớ hoặc bàn giao theo quy tắc chung.
 
+## Đang làm · EP01
+
+- [Hai nhân vật chính 15 và 16](universe/CAST.md) · Mia và Leo là tên làm việc.
+- [A Star of My Own](episodes/EP01/README.md) · Kịch bản thử và hướng dẫn dựng cảnh Bút Trắng bằng Blender và Python.
+
 ## Ý tưởng
 
 Hai bạn nhỏ nghe được tiếng nói của những vật xung quanh. Mỗi tập bắt đầu từ một tình huống quen thuộc, rồi chuyển góc nhìn sang một đồ vật, con vật hoặc sinh vật có mong muốn riêng. Hai bạn đồng hành giúp khán giả nhỏ tuổi khám phá thế giới qua câu chuyện của nhân vật ấy.
