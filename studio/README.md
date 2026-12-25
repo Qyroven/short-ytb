@@ -16,3 +16,40 @@ blender -b Stage.blend --python-exit-code 1 -P ../../studio/turn.py
 - 20 fps, frame 1–740 tính cả hai đầu. 361–500 dành cho 140 hình insert có sẵn trong episodes/EP01, giữ im thoại và đặt một marker đầu đoạn, tiếp cảnh từ 501. Không chèn cả hai scene chồng lên nhau.
 - [Claude #2](https://github.com/Qyroven/short-ytb/issues/2) chỉ làm acting. [Antigravity #3](https://github.com/Qyroven/short-ytb/issues/3) chỉ làm camera và ánh sáng. Mỗi bên giữ nhánh riêng, module apply(scene) không thay đổi scene khi import. Dùng tên object, không dựa vào thứ tự sinh mesh. Codex sở hữu studio và tích hợp. Không tự merge.
 - Đọc yêu cầu của chủ repo trong Issue, kiểm tra bình luận và PR hiện có trước khi nhận. Nếu đã có người đang làm hoặc PR và không có yêu cầu mới thì dừng. Khi xong, bàn giao kèm kết quả kiểm tra. Không commit ảnh render, video, .blend, thông tin đăng nhập hay dữ liệu cá nhân.
+
+## Thư viện diễn hoạt · dùng Stage.blend gốc để làm EP01
+
+Chạy trong build/studio sau bước tạo Stage.blend. Movement.blend là bản trình diễn 487 frame riêng trên nền trống. Không lưu đè bản dựng cảnh 740 frame.
+
+```sh
+blender -b Stage.blend --python-exit-code 1 -P ../../studio/teststage.py
+blender -b Stage.blend --python-exit-code 1 -P ../../studio/showcase.py
+blender -b Movement.blend --python-exit-code 1 -P ../../studio/check_motion.py
+blender -b Movement.blend --python-exit-code 1 -P ../../studio/review.py
+```
+
+Trong Blender, thêm đường dẫn thư mục studio vào sys.path. Ví dụ khi áp dụng vào một cảnh riêng
+
+```python
+from states import pose, clip
+clip("Mia", "hello", start=1, origin=(-.36,.43,0), heading=10)
+pose("Leo", "listen", frame=12, origin=(.36,.43,0), heading=-10, tilt=-8)
+```
+
+Trước khi đặt một pose riêng trên timeline đã có chuyển động, gọi scene.frame_set(frame). Origin là neo chân theo mét, góc theo độ. Đặt pose thân trước khi chỉnh mắt và đầu. Mỗi pose ghi cả transform gốc. Chừa khoảng trống khi nằm hoặc xoay, tránh va bàn. Không ghi marker demo vào cảnh EP01.
+
+| Marker demo | Bắt đầu | Mục tiêu |
+|---|---:|---|
+|turn|1|Xoay tròn, trả góc về 0 sau một vòng|
+|rest|50|Hạ người, ngồi nghỉ, ngả, nằm ngửa, ngủ nghiêng, thức, ngồi, đứng, vươn vai|
+|walk_in_place|290|Bước tại chỗ|
+|run_in_place|319|Chạy tại chỗ|
+|jump|340|Lấy đà, bật, tiếp đất|
+|hello|379|Lắng nghe và giơ tay|
+|discover|436|Nhìn xuống, với, ngạc nhiên, giơ tay mừng|
+
+37 trạng thái trong POSES có thể kết hợp với góc nhìn, độ nghiêng, xoay gốc, tư thế tay, chân và độ khép mắt. lie_left và lie_right là tư thế riêng. Muốn thêm trạng thái, khai báo tham số trong POSES, thêm mốc trong CLIPS nếu cần và cập nhật kiểm thử. Chưa có IK, khóa chân, vật lý va chạm, cử động môi theo giọng hoặc mô phỏng hô hấp. Vị trí tiếp đất chỉ ước lượng trên các pose chính. Kiểm tra chuyển động trung gian và biến dạng từng cảnh.
+
+## Bàn giao cloud
+
+[Claude](../ops/claude.md) và [Antigravity](../ops/antigravity.md) là hai bản chỉ dẫn khi tạo tác vụ cloud bằng tài khoản của chủ dự án. File trong Git không kích hoạt dịch vụ.
