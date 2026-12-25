@@ -67,6 +67,8 @@ def lathe(z,r1,r2,h,m,parent=None):
 box((0,0,-.21),(34,28,.3),wood)
 box((-.45,0,-.04),(7,5,.04),white).rotation_euler.z=.11
 page=box((0,0,0),(6.7,4.55,.04),navy,.019)
+# Match the wax dot left on NightPaper before the cut (studio scale 1:10).
+ball((-2.96,-1.8,.030),(.09,.09,.013),white,page).name="WaxDot"
 for f,x in [(1,8),(25,8),(46,0)]:key(page,f,'location',(x,0,0))
 for x,y,a,m in [(-4.08,1.2,-.38,red),(-4.55,.8,-.38,honey),(4.10,-1,.4,mint),(4.56,-.7,.4,blue)]:
     o=lathe(0,.17,.17,2.45,m)

@@ -53,3 +53,31 @@ python3 episodes/EP01/integration/assemble.py build/ep01/stage build/ep01/frames
 ### Bàn giao 26/12/2026
 
 Codex đã thử trên Blender 4.3.2 và FFmpeg 7.1.6 với Stage dựng từ main 83b8a0c. Kiểm tra tên khớp hai bên của Mia/Leo và ba đèn Area. Để thử đường ghép khi chưa có acting và camera trên main, render hai ảnh tĩnh thử ở 360 (08_Crayon) và 501 (01_Hero), lặp tương ứng 360 và 240 lần, dùng 140 PNG Bút Trắng gốc cùng foley.wav. Kết quả 960×540 đạt 740 hình, 37 giây. Đối chiếu ảnh giải mã tại 360/361/500/501 với nguồn và kiểm tra vị trí âm thanh. Đây là kiểm tra kỹ thuật. Còn thiếu diễn xuất, các góc máy động và thoại của tập. Không đưa đầu ra vào Git.
+
+## Đạo cụ hai bên đoạn Bút Trắng
+
+Dùng Blender 4.3.2. Từ gốc repo, tạo Stage.blend theo studio/README.md và dựng lại EP01.blend cùng toàn bộ 140 hình theo episodes/EP01/README.md để có chấm sáp. Sau đó chạy trong build/studio với tên PaperStage.blend còn trống.
+
+```sh
+cd build/studio
+blender -b ../ep01/EP01.blend --disable-autoexec --python-exit-code 1 -P ../../episodes/EP01/integration/check_paper_props.py
+blender -b Stage.blend --disable-autoexec --python-exit-code 1 -P ../../episodes/EP01/integration/check_paper_props.py
+blender -b Stage.blend --disable-autoexec --python-exit-code 1 -P ../../episodes/EP01/integration/paper_props.py
+```
+
+Dùng PaperStage.blend làm bản sao có đạo cụ, hoặc gọi một lần `paper_props.apply(scene, dot_frame=254)` trên Stage mới trước bước diễn xuất. Không áp dụng cả hai. Hàm từ chối ghi đè hoạt ảnh NightPaper có sẵn. Các mốc sau là đề xuất dựng thử trên nhánh Codex. Đơn vị mét theo tọa độ thế giới khi Desk ở gốc.
+
+| Frame | Đạo cụ và điểm cần khớp |
+|---|---|
+| 1–80 | Giấy trắng lộ ra. Bút và nét vẽ đang hình thành thuộc bước diễn xuất. |
+| 81 | Nét sáp nổi mờ gắn với WhitePaper. |
+| 231–280 | Tâm chấm trên giấy xanh ở (0,089, −0,186, 0,5625). Mặc định hiện tại 254, đổi dot_frame theo mốc chạm thật. |
+| 360 | Đề xuất chân Bút ở (−0,130, −0,305, 0,5555) theo hình đầu insert. Tờ xanh ở mép phải. |
+| 361–500 | Dùng riêng 140 hình insert. Không render phòng vẽ hay chèn key của đạo cụ ở đây. |
+| 501 | Tâm NightPaper ở (0, −0,28, 0,559). Ngôi sao, năm đỉnh tròn và chín đốm sáng theo hình cuối insert. Chân Bút dự kiến ở (0,212, −0,28, 0,5615). |
+| 511–570 | Giấy xanh lùi rồi trượt trái để tránh bút chì. Nếu Bút đứng trên giấy, giữ chân ở tọa độ cục bộ (0,212, 0, 0,0025) của NightPaper. Đến 570 chân ở (−0,080, −0,160, 0,5615). |
+| 575–740 | Hai sao cạnh nhau, mép phải của giấy trắng lộ ra. Sắc độ bóng của nét trắng thay đổi để mô phỏng ánh sáng xiên, màu sáp gốc giữ nguyên. |
+
+Kiểm thử lấy mẫu cả 600 frame phòng vẽ, kiểm tra trạng thái hiện/ẩn, hộp bao tờ xanh với đạo cụ tĩnh dưới Desk và điểm neo của nét vẽ. Bài thử insert kiểm tra chấm theo giấy ở 140 frame, vị trí Bút hai đầu và đường sao. Dùng khung hình đầu/cuối để đối chiếu tỷ lệ 1:10 trên mặt giấy, không giả định hai camera trùng nhau.
+
+Cần duyệt lại với diễn xuất thực. Module không chỉnh Crayon, tay, góc nghiêng giấy trắng, camera hay thoại. Kiểm tra va chạm khi nhấc giấy, hướng nhìn, độ rõ của hai ngôi sao trong góc máy thật và vị trí Bút ở cả hai điểm cắt. Không tái sử dụng ảnh cũ chỉ vì số frame khớp.

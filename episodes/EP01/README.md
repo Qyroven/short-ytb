@@ -26,3 +26,7 @@ ffprobe -v error -show_entries stream=codec_name,nb_frames,duration EP01.mp4
 ```
 
 Kiểm tra 140 hình, 7 giây, đường vẽ đi theo đầu bút, sao hoàn tất trước khi bút đáp. Âm thanh ghép ở bước FFmpeg. File Blender chỉ chứa cảnh Bút Trắng. Chưa dựng hai bạn nhỏ, thu giọng, kiểm thử với khán giả hoặc xuất bản.
+
+## Giữ đạo cụ nhất quán giữa hai cảnh
+
+Dựng lại toàn bộ 140 hình nếu dùng bản cũ chưa có WaxDot. Chấm sáp nay đi theo tờ giấy xanh trong insert. Xem [cách kiểm tra đạo cụ trên Stage](integration/README.md#đạo-cụ-hai-bên-đoạn-bút-trắng) trước khi ghép. Giữ cảnh insert và cảnh phòng vẽ tách biệt.
