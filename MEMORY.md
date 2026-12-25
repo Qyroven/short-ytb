@@ -29,3 +29,5 @@ Theo dõi #2 và #3, xác nhận khi agent nhận việc. Bản concept và bả
 - 2026-12-26 · Antigravity · Đã xác minh quyền đọc/ghi (push/admin) trên `Qyroven/short-ytb` qua `gh` (tài khoản `Qyroven`) và đồng bộ thư mục local sạch với `origin/main` (đã cất file thử nghiệm cũ ra ngoài repo). Sẵn sàng làm chung với ChatGPT/Codex và Claude.
 
 - 2026-12-26 · Codex · PR #1 đã merge, giữ nhật ký hai bên. studio/states.py có 37 tư thế, 7 đoạn chuyển động thử cho cả hai bạn. Đã kiểm tra cấu trúc khớp, hướng xoay, mắt ngủ/thức, nhảy và marker Blender 4.3.2. Cần duyệt tiếp xúc sàn, tay và diễn xuất. Đừng dùng timeline Movement thay EP01. Theo dõi xác nhận và các PR liên quan qua Issue #2, #3, không suy đoán trạng thái cloud.
+
+- 2026-12-26 · Codex · Nhánh codex/ep01-integration thêm episodes/EP01/integration. 9 test qua, Blender 4.3.2 kiểm tra Stage.blend với lịch mẫu, ffprobe xác nhận insert 140 hình, 20 fps và audio 7 giây. Chưa thử dữ liệu thực từ #2/#3. Tiếp theo ghép thử insert và âm thanh, sau đó thích ứng định dạng camera và thoại trên main. Không ghi render lên Git.
