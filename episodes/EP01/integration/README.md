@@ -148,3 +148,30 @@ render_stage --verify
 Blender 4.3.2 dùng lại dữ liệu Cycles giữa các frame. Đo trong vòng xử lý, chưa tính thời gian mở Blender. Bốn ảnh đầu mất 2,402 giây, 596 ảnh còn lại mất 192,481 giây, xác minh toàn bộ mất 0,138 giây. Trên bản sao, cắt ảnh 0360 xuống 256 byte, phát hiện lỗi, dựng lại đúng một ảnh rồi xác minh thành công.
 
 Thử ghép độc lập bằng FFmpeg 7.1.6 với 140 PNG Bút Trắng có chấm sáp và Foley từ giây 18. ffprobe đếm 740 hình H.264 ở 20 fps, hình và AAC đều dài 37 giây. So sánh cả 740 hình giải mã với nguồn thu nhỏ 64×36, sai số tuyệt đối trung bình lớn nhất trên một hình là 4,89 trên thang 255. Tương quan âm thanh giải mã với WAV trong giây 18–25 là 0,99468. Phép đo này không đảm bảo phân biệt được hai frame gần giống nhau. Cảnh dùng 01_Hero cố định, có chuyển động giấy, chưa có diễn xuất hoặc thoại. Không chạy module từ PR của agent khác.
+
+## Dáng miệng thử trên Stage
+
+[Hướng dẫn diễn xuất cho Claude](acting-review.md) tách biệt với mã này. Không yêu cầu acting/ phụ thuộc nhánh Codex. Chỉ cài trên bản sao sạch nếu đã xác nhận không có hệ khẩu hình khác. Module giữ nguyên đối tượng Smile cũ nhưng ẩn nó. Từ chối nếu có hoạt ảnh trên Smile hoặc đã cài Mouth. Không tự phát hiện hệ miệng khác tên. Chưa có đồng bộ âm vị, biến dạng má hoặc điều khiển miệng Bút.
+
+Từ gốc repo sau khi tạo Stage.blend, chạy Blender 4.3.2 trong thư mục đầu ra mới. Không chạy bộ kiểm thử trên cảnh diễn xuất vì nó tạo khóa thử trong bộ nhớ.
+
+```sh
+mkdir -p build/mouth
+cd build/mouth
+blender --disable-autoexec -b ../studio/Stage.blend --python-exit-code 1 -P ../../episodes/EP01/integration/check_mouth.py
+blender --disable-autoexec -b ../studio/Stage.blend --python-exit-code 1 -P ../../episodes/EP01/integration/render_mouth.py
+ffmpeg -n -i Leo-Oh.png -vf "format=yuv444p,nlmeans=s=9:p=5:r=9,format=rgb24" Leo-Oh-review.png
+```
+
+Ví dụ riêng trong Blender sau khi thêm thư mục integration vào sys.path. Cài một lần trước khi đặt khóa. Rest là hình cơ sở. Các dáng khác là shape key tương đối, chuyển tuyến tính. Đặt lại cùng dáng ở cuối mỗi đoạn giữ. Hàm chặn khóa tại 361–500, không ngăn nội suy qua đoạn bị thay bằng insert.
+
+```python
+import mouth
+obj = mouth.install(scene, "Leo")
+mouth.pose(obj, "Rest", 1)
+mouth.pose(obj, "Oh", 6)
+mouth.pose(obj, "Oh", 12)
+mouth.pose(obj, "Smile", 18)
+```
+
+Kiểm tra mỗi cặp dáng có hướng ở 5 thời điểm. Đo tọa độ, pháp tuyến, diện tích, đỉnh và tâm mặt so với ellipsoid đầu trong Stage. Đây là kiểm tra hình học lấy mẫu. Duyệt thêm môi dưới góc xiên và khi nhân vật quay đầu. Sáu ảnh tĩnh 512×288 dùng camera gốc 09_Mia và 10_Leo, Cycles CPU 24 mẫu. Bộ lọc FFmpeg chỉ dùng xem thử từng ảnh, chưa kiểm chứng độ ổn định trên chuỗi hình.
