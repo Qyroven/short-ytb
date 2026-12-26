@@ -106,3 +106,28 @@ Gọi `reach.measure(scene, "Leo", "R", "WhitePaper")` sau scene.frame_set ở m
 - arm_limit bằng tổng độ dài vai–khuỷu, khuỷu–cổ tay và khoảng cách từ cổ tay tới đỉnh bàn tay xa nhất. shoulder_distance là khoảng cách ngắn nhất từ vai đến bề mặt vật. shortfall dương chứng minh không thể chạm khi giữ nguyên vai và không kéo giãn tay. Giá trị 0 chưa chứng minh chạm được.
 - nearest_hand_vertex là khoảng cách nhỏ nhất từ các đỉnh bàn tay tới bề mặt vật, không phải khoảng cách chính xác giữa hai mesh. intersects kiểm tra giao mặt tam giác, không đo độ xuyên hay xác nhận cầm nắm tự nhiên. Cần xem hình và kiểm tra vật cản riêng.
 - Trên Stage ban đầu, vai phải Leo cách tờ trắng 471,69 mm trong khi tay vươn tối đa 325,70 mm. Cần di chuyển vai hoặc giấy trước lúc chạm. Kiểm thử kiểm tra cả hai tay và hai tờ giấy, sau đó tạm đặt giấy đi qua cổ tay để kiểm tra phát hiện giao mặt.
+
+## Hướng nhìn của Mia và Leo
+
+Chạy bằng Blender 4.3.2 trong build/studio với Stage.blend gốc. Bài thử chỉ dùng tọa độ mẫu của Bút, chấm sáp và hai ngôi sao. Không tải module acting, camera hay đạo cụ. Đây là kiểm tra rig độc lập, không dùng lịch này làm diễn xuất cho EP01.
+
+```sh
+blender -b Stage.blend --disable-autoexec --python-exit-code 1 -P ../../studio/check_gaze.py -- --save
+blender -b GazeFixture.blend --disable-autoexec -o '//gaze-####' -F PNG -f 246,254
+```
+
+Bỏ `-- --save` để chỉ kiểm thử trong bộ nhớ. Tên GazeFixture.blend phải còn trống khi lưu. Hai ảnh mẫu dùng camera mặc định của Stage. Frame 246 kiểm tra nhắm mắt, frame 254 kiểm tra mở mắt và hướng tới tọa độ chấm. Bản thử không vẽ chấm lên giấy.
+
+Trong Blender, sau khi thêm studio vào sys.path và đặt tư thế đầu, đo ở frame hiện hành trước khi cân nhắc ghi khóa.
+
+```python
+import gaze
+scene.frame_set(254)
+dot = (.089, -.186, .5625)
+print(gaze.measure(scene, "Mia", dot))
+```
+
+- `error_deg` đo góc giữa tia từ tâm Eye qua tâm Pupil và hướng tới điểm thế giới. Mắt nhắm trả về None. Đây là chỉ số hình học của rig. Vẫn cần duyệt khả năng nhìn thấy vật, mức che khuất và biểu cảm từ góc camera.
+- `usage` đo vị trí đồng tử cần thiết trên mặt phẳng mắt, chuẩn hóa theo ellipse bán trục 18 và 16 mm. Ngưỡng 1 dựa trên kích thước lòng trắng và mống mắt Stage. Nếu vượt ngưỡng, ưu tiên quay đầu hoặc thân về phía mục tiêu. Không kéo mắt ra ngoài biên.
+- Trên bản sao chưa có khóa đồng tử, có thể gọi `gaze.bake(scene, "Mia", targets)` với ánh xạ frame sang điểm thế giới của riêng công cụ. Cần truyền tất cả các khóa trong một lần cho mỗi nhân vật. Đặt cả mốc bắt đầu và kết thúc vì Blender nội suy giữa các khóa và có thể giữ giá trị bên ngoài. Kiểm tra lại các frame trung gian khi đầu hoặc vật di chuyển. Không yêu cầu thay đổi định dạng cues.
+- Công cụ kiểm tra cả hai mắt trước khi ghi, từ chối vùng 361–500, điểm phía sau mắt, mục tiêu ngoài tầm và điều khiển đã có hoạt ảnh trên cụm đồng tử. Chỉ ghi X/Z cục bộ của đồng tử, mống mắt và hai chấm sáng. Không thay đổi góc đầu, tỷ lệ chớp mắt, mí mắt, camera hay thoại. Dùng rig Stage với scale Eye đồng đều và vật liệu gốc. Khi đã có diễn xuất riêng cho đồng tử, chỉ dùng measure.
