@@ -225,3 +225,20 @@ python3 "$tools/audit_edit.py" build/ep01/edit.mp4 build/ep01/stage build/ep01/f
 - So sánh sau khi thu nhỏ 96×54. Ngưỡng thử --tolerance 6 trên thang 0–255 có thể cần hiệu chỉnh theo bộ mã hóa và cách đổi màu. Sai số nhỏ không đảm bảo nhận ra hai ảnh gần giống hoặc mất chấm sáp nhỏ. Các cặp hình có sai khác trung bình dưới 1 được đếm để xem lại, bỏ qua hai điểm cắt. Không tự kết luận tư thế giữ yên là lỗi.
 - Chỉ dùng --foley với bản ghép riêng hiệu ứng. So sánh với WAV mono PCM16 48 kHz dài 7 giây, tìm độ trễ trong phạm vi ±1 giây quanh giây 18. Chấp nhận lệch tối đa 48 mẫu và tương quan tại giây 18 từ 0,80. Với bản có thoại bỏ tùy chọn này. Không phát hiện lời nói hay kiểm chứng đồng bộ môi.
 - Ngày 26/12/2026, 7 kiểm thử đạt. Thử độc lập với Blender 4.3.2 trên main 83b8a0c và FFmpeg 7.1.6. Ghép 140 ảnh insert mới 192×108 với 600 hình thử từ 4 góc Stage tĩnh lặp, H.264 CRF 16 và Foley AAC. Đủ 740 PTS, MAE tối đa 4,5051. Lần lượt ở bốn hình biên là 4,1350 / 1,8731 / 3,2360 / 4,3123. Foley lệch 0 mẫu, tương quan 0,99468. Hai bản lỗi riêng bị từ chối đúng khi lặp hình trước tại 361 và 501, hoặc khi trễ tiếng 2.400 mẫu. Chưa kiểm tra liên tục tư thế hoặc góc máy giữa các cảnh thật.
+
+## Đo chuyển động trên Stage
+
+Dùng Blender 4.3.2 từ gốc repo. Đối với phép thử tạo lỗi, chỉ dùng Stage tĩnh dựng mới trong thư mục riêng. Lệnh fixture thêm key và camera marker trong bộ nhớ, không lưu file. Đổi đường dẫn Stage ở lệnh cuối sang cảnh tích hợp đã kiểm tra khi có diễn xuất và camera.
+
+```sh
+tools=episodes/EP01/integration
+python3 -m unittest discover -s "$tools" -p test_audit_motion.py -v
+blender -b build/studio/Stage.blend --python-exit-code 1 -P "$tools/fixture_motion.py"
+blender -b build/studio/Stage.blend --python-exit-code 1 -P "$tools/audit_motion.py"
+```
+
+Tìm dòng EP01_MOTION trong stdout. Công cụ đọc transform đã được Blender đánh giá tại 600 frame của Stage, bỏ riêng 361–500. Theo dõi gốc Crayon, đầu, hai đồng tử, hai cổ tay và hai cổ chân mỗi bé. Không cần thêm dữ liệu từ module diễn xuất.
+
+- Với ba vị trí liên tiếp, đo độ lớn của p[t+1] − 2p[t] + p[t−1]. Mỗi mục trả số bộ ba hợp lệ, RMS và tối đa năm đỉnh khác 0 theo frame giữa. Không nối qua insert. Tọa độ thế giới vẫn đo qua cú cắt để phát hiện đổi tư thế. Hình chiếu theo pixel bỏ bộ ba qua marker camera, đổi camera hoặc có điểm ngoài khung hay khoảng cắt gần/xa. RMS null là thiếu mẫu.
+- Kiểm tra lại quanh đỉnh ở tốc độ thường. Nếu chỉ số pixel cao mà tọa độ thế giới ổn định, kiểm tra chuyển động máy và tiêu cự. Kiểm tra cả key và nhịp diễn nếu cả hai cùng cao. Không dùng một ngưỡng chung để loại cú nhảy hoặc tiếp đất có chủ ý. Phép chiếu chưa xét che khuất, crop hay hậu kỳ. Không đo xoay tại chỗ nếu tâm theo dõi đứng yên.
+- Ngày 26/12/2026, main 83b8a0c ở 960×540 cho RMS bằng 0 với các track đủ mẫu. Fixture dịch cổ tay trái Leo 0,04 đơn vị trong một frame, đổi camera tại 150 và thêm dịch chuyển riêng trong insert. Đỉnh đúng frame 100 ở cả hai hệ (0,0800 đơn vị/frame² và 37,77 px/frame²). Cổ tay có 596 bộ ba thế giới và 594 bộ ba chiếu. Đây là phép thử chẩn đoán trên Stage tĩnh và chuyển động giả lập.
