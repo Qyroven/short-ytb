@@ -64,16 +64,28 @@ def lathe(z,r1,r2,h,m,parent=None):
     o=finish(b.context.object,m,parent,min(.035,h*.25))
     for p in o.data.polygons:p.use_smooth=len(p.vertices)==4
     return o
-box((0,0,-.21),(34,28,.3),wood)
-box((-.45,0,-.04),(7,5,.04),white).rotation_euler.z=.11
+box((0,0,-.21),(34,28,.3),wood).name="InsertDesk"
+sheet=box((-.45,0,-.04),(7,5,.04),white)
+sheet.name="InsertWhite"
+sheet.rotation_euler.z=.11
 page=box((0,0,0),(6.7,4.55,.04),navy,.019)
+page.name="InsertNight"
+# Match the wax dot left on NightPaper before the cut (studio scale 1:10).
+ball((-2.96,-1.8,.030),(.09,.09,.013),white,page).name="WaxDot"
 for f,x in [(1,8),(25,8),(46,0)]:key(page,f,'location',(x,0,0))
-for x,y,a,m in [(-4.08,1.2,-.38,red),(-4.55,.8,-.38,honey),(4.10,-1,.4,mint),(4.56,-.7,.4,blue)]:
+# Keep the whole sliding lane clear. Red rests on the white sheet.
+for label,x,y,z,a,m in [
+    ("Red",-3.74,.8,.15,.11,red), ("Honey",-4.52,.8,.11,.11,honey),
+    ("Mint",2.36,-2.63,.11,pi/2,mint), ("Blue",2.05,-3.08,.11,pi/2,blue)
+]:
     o=lathe(0,.17,.17,2.45,m)
-    o.location=(x,y,.12)
+    o.name="Spare"+label
+    o.location=(x,y,z)
     o.rotation_euler=(pi/2,0,a)
-for x,y,m in [(-3,-2.69,mint),(3,2.78,red),(-2.5,2.75,blue)]:
-    box((x,y,.12),(.49,.5,.36),m,.07).rotation_euler.z=x
+for label,x,y,m in [("Mint",-3,-3.2,mint),("Red",3,3.25,red),("Blue",-2.5,2.75,blue)]:
+    o=box((x,y,.12),(.49,.5,.36),m,.07)
+    o.name="Block"+label
+    o.rotation_euler.z=x
 b.ops.object.empty_add(type='PLAIN_AXES')
 hero=b.context.object
 hero.name='Chalk | pivot'
@@ -96,15 +108,16 @@ for eye in eyes:
 def pose(f,pos,angle=0):
     key(hero,f,'location',pos)
     key(hero,f,'rotation_euler',(0,angle,0))
-pose(1,(-1.3,-.25,.85))
+pose(1,(-1.3,-.25,.84))
 pose(13,(-1.45,-.25,.94),-.23)
-pose(24,(-1.3,-.25,.88))
+pose(24,(-1.3,-.25,.84))
 pose(34,(-1.3,-.25,1.50),.22)
-pose(46,(-1.4,-.25,.89))
+pose(46,(-1.4,-.25,.88))
 pose(53,(-1.42,-.25,1.14),-.16)
 pose(61,(-.6,.45,1.64),pi/2)
 pts=[(1.42*sin(4*pi*i/5),1.45*cos(4*pi*i/5)-.18,.046) for i in range(6)]
 path=tube(pts,white,.045)
+path.name="WaxStar"
 path.data.bevel_factor_mapping_end='SEGMENTS'
 for i,(x,y,z) in enumerate(pts):
     f=69+i*8
@@ -114,9 +127,9 @@ for i,(x,y,z) in enumerate(pts):
     key(dot,f-1,'hide_render',True)
     key(dot,f,'hide_render',False)
 pose(116,(1,.8,1.60),pi*1.5)
-pose(124,(2.12,0,.89),2*pi)
+pose(124,(2.12,0,.88),2*pi)
 pose(131,(2.12,0,1.39),2*pi+.17)
-pose(140,(2.12,0,.9),2*pi)
+pose(140,(2.12,0,.88),2*pi)
 for i in range(12):
     a=i*2*pi/12
     x,y=2.2*cos(a),1.9*sin(a)
@@ -128,6 +141,10 @@ for i in range(12):
 for o in [hero,path.data]:
     for curve in o.animation_data.action.fcurves:
         for point in curve.keyframe_points:
+            # Level the base on landing before tilting into the next hop.
+            if curve.data_path=="rotation_euler" and point.co.x in (24,46):
+                point.handle_left_type=point.handle_right_type='FREE'
+                point.handle_left.y=point.handle_right.y=point.co.y
             if 69<=point.co.x<109: point.interpolation='LINEAR'
 def aim(o,target):
     o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler()
@@ -148,3 +165,4 @@ for f,pos,target,width in [(1,(-1,-9,4),(-1,0,.92),5),(45,(0,-8,6),(0,0,.56),8),
     key(cam.data,f,'ortho_scale',width)
 s.frame_set(1)
 b.ops.wm.save_as_mainfile(filepath=os.path.abspath('EP01.blend'))
+
