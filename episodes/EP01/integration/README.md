@@ -122,3 +122,29 @@ print(hit.gap_mm, hit.miss_mm, hit.tilt_deg, hit.correction_world)
 Công cụ chỉ đọc. gap_mm dương là còn hở, âm là xuyên mặt giấy. miss_mm là độ lệch ngang so với tâm chấm. correction_world là lượng tịnh tiến theo tọa độ thế giới, đơn vị mét, với hướng Bút hiện tại. Công cụ đo bề mặt ngòi sau bevel trên rig cao 184 mm và từ chối tư thế thân chạm trước ngòi.
 
 Mặt NightPaper ở z = 0,5615 m, thấp hơn tâm khối sáp 1 mm. Với Bút lật thẳng xuống ở 254, gốc Crayon cần ở (0,089, −0,186, 0,7455) m. Nếu nghiêng thì đo lại theo vành ngòi. Cần duyệt chuyển động trước và sau khi chạm cùng thời điểm lộ chấm, tránh để Bút che chấm quá lâu.
+
+## Render phòng vẽ theo đoạn
+
+Chạy từ gốc repo trên Linux hoặc macOS với Blender 4.3.2 và Cycles CPU. Dùng bản lưu độc lập, không có liên kết thư viện, ảnh ngoài chưa đóng gói hoặc dải dựng trong Sequencer. LiftStage dùng để thử đạo cụ và đường ghép. Khi đã tích hợp camera và diễn xuất, thay bằng cảnh đã lưu mới và dùng thư mục đầu ra khác.
+
+```sh
+python3 -m unittest discover -s episodes/EP01/integration -p test_render_stage.py -v
+render_stage() {
+  blender --disable-autoexec -b build/studio/LiftStage.blend --python-exit-code 1 \
+    -P episodes/EP01/integration/render_stage.py -- build/ep01/stage --width 192 --samples 1 "$@"
+}
+render_stage --start 359 --end 502
+render_stage
+render_stage --verify
+```
+
+- Lần đầu chỉ tạo 0359, 0360, 0501 và 0502. Hai đầu khoảng đều được tính. Lần sau dùng lại bốn ảnh, tạo thêm 596 ảnh. Chạy lại sau gián đoạn để bổ sung ảnh còn thiếu. Không tạo ảnh 361–500 trong stage. Dùng lệnh ghép ở trên sau khi xác minh cả 600 ảnh.
+- Giữ tệp ẩn `.ep01.json` cùng các PNG. Mỗi ảnh được ghi tạm, kiểm tra đầu và cuối PNG, lưu SHA-256 rồi đổi tên. Mỗi thư mục chỉ cho một tiến trình ghi. Không dùng chung thư mục giữa các máy hoặc cấu hình khác nhau. Công cụ so sánh tệp Blender, mã render, tên cảnh, phiên bản và mã build Blender nếu có, kích thước và số mẫu. Bản Blender thử nghiệm báo mã build Unknown.
+- `--verify` chỉ đối chiếu tệp và mã băm trong khoảng đã chọn. Không kiểm tra nội dung diễn xuất hay giải mã điểm ảnh. Nếu ảnh đã ghi bị đổi, kiểm tra nguyên nhân rồi dùng ví dụ `render_stage --start 360 --end 360 --repair` để thay ảnh hỏng. Ảnh PNG ngoài danh sách vẫn bị từ chối.
+- Khung hình 16:9, chiều rộng chia hết cho 32. Mặc định 960×540 và 8 mẫu. Các lệnh trên giảm xuống 192×108 và 1 mẫu để kiểm tra luồng dữ liệu. Ảnh nhiễu mạnh, chưa dùng để duyệt chất lượng.
+
+### Kết quả chạy thử trên LiftStage
+
+Blender 4.3.2 dùng lại dữ liệu Cycles giữa các frame. Đo trong vòng xử lý, chưa tính thời gian mở Blender. Bốn ảnh đầu mất 2,402 giây, 596 ảnh còn lại mất 192,481 giây, xác minh toàn bộ mất 0,138 giây. Trên bản sao, cắt ảnh 0360 xuống 256 byte, phát hiện lỗi, dựng lại đúng một ảnh rồi xác minh thành công.
+
+Thử ghép độc lập bằng FFmpeg 7.1.6 với 140 PNG Bút Trắng có chấm sáp và Foley từ giây 18. ffprobe đếm 740 hình H.264 ở 20 fps, hình và AAC đều dài 37 giây. So sánh cả 740 hình giải mã với nguồn thu nhỏ 64×36, sai số tuyệt đối trung bình lớn nhất trên một hình là 4,89 trên thang 255. Tương quan âm thanh giải mã với WAV trong giây 18–25 là 0,99468. Phép đo này không đảm bảo phân biệt được hai frame gần giống nhau. Cảnh dùng 01_Hero cố định, có chuyển động giấy, chưa có diễn xuất hoặc thoại. Không chạy module từ PR của agent khác.
