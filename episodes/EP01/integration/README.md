@@ -287,3 +287,18 @@ blender -b --disable-autoexec build/stage/Stage.blend --python-exit-code 1 -P "$
 - eye đếm tia gặp đồng tử hoặc vật cùng nhóm mắt, gồm cả phản quang và lòng trắng. blocked ghi tên vật khác gặp trước. outside là điểm ngoài khung hoặc ngoài khoảng cắt. miss là tia không chạm vật.
 - Chỉ xem các mắt cần thấy trong shot. So lại hình và cue chớp mắt trước khi kết luận. Cảnh quay sau lưng, nháy mắt và cận Bút có thể cố ý giấu mắt.
 - Kết quả phản ánh hình học viewport, không xét vật liệu trong suốt, khác biệt hiển thị khi render, crop hậu kỳ hay mờ chuyển động. Không đo hướng nhìn và không đảm bảo toàn bộ mắt đều rõ.
+
+## Đo tay xuyên mặt bàn
+
+Chạy từ gốc repo với Stage.blend mới tạo theo hướng dẫn studio. Lệnh thứ hai tạo lỗi thử trong bộ nhớ ở một tiến trình riêng. Không lưu cảnh thử.
+
+```sh
+blender -b --disable-autoexec build/studio/Stage.blend --python-exit-code 1 -P episodes/EP01/integration/audit_desk.py
+blender -b --disable-autoexec build/studio/Stage.blend --python-exit-code 1 -P episodes/EP01/integration/test_scene_desk.py
+```
+
+Sau khi ghép diễn xuất, thay đường dẫn ở lệnh đầu bằng bản phòng vẽ đã ghép. Công cụ lấy hình học Blender đã tính modifier và chuyển động tại 1–360, 501–740. Với mỗi nhóm Elbow và Wrist của hai bên Mia và Leo, báo đỉnh mesh con trực tiếp nằm sâu nhất trong khối mặt bàn nếu vượt 0,5 mm. JSON chứa frame, nhóm khớp, tên mesh và độ sâu theo mm. Tiến trình trả lỗi khi có vi phạm. Kiểm tra lại những hình này trước khi chỉnh vai và khuỷu.
+
+Mặt bàn Studio phải là khối lồi kín có pháp tuyến hướng ra ngoài. Kiểm tra điểm trên lưới có thể bỏ sót giao cạnh giữa các đỉnh hoặc va chạm giữa hai hình. Không kiểm tra giấy, chân bàn hay độ bám tay. Ngưỡng chỉ phục vụ duyệt bản thử.
+
+Blender 4.3.2 trên Stage gốc 83b8a0c không phát hiện vi phạm. Bài thử đặt ngón tay phải Leo xuyên 6 mm ở 100, 361 và 500. Báo cáo mặc định chỉ bắt hình 100. Quét trực tiếp hai mốc insert xác nhận lỗi thử thực sự có mặt. Bài thử cũng kiểm tra góc bo, khối nằm hoàn toàn bên trong và việc trả lại frame cùng subframe ban đầu.
