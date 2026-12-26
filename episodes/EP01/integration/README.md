@@ -175,3 +175,38 @@ mouth.pose(obj, "Smile", 18)
 ```
 
 Kiểm tra mỗi cặp dáng có hướng ở 5 thời điểm. Đo tọa độ, pháp tuyến, diện tích, đỉnh và tâm mặt so với ellipsoid đầu trong Stage. Đây là kiểm tra hình học lấy mẫu. Duyệt thêm môi dưới góc xiên và khi nhân vật quay đầu. Sáu ảnh tĩnh 512×288 dùng camera gốc 09_Mia và 10_Leo, Cycles CPU 24 mẫu. Bộ lọc FFmpeg chỉ dùng xem thử từng ảnh, chưa kiểm chứng độ ổn định trên chuỗi hình.
+
+## Lọc nhiễu cho bản xem thử
+
+Tùy chọn riêng cho 600 ảnh phòng vẽ đã xác minh, không đổi mặc định render hay ghép. Chạy từ gốc repo. Dùng FFmpeg có median và bilateral. Đầu ra phải là thư mục mới. Nếu dừng giữa chừng, bỏ qua thư mục dang dở, chạy lại sang thư mục khác. Giữ bản gốc cùng manifest để kiểm tra chi tiết.
+
+```sh
+tools=episodes/EP01/integration
+python3 -m unittest discover -s "$tools" -p test_preview_filter.py -v
+python3 "$tools/preview_filter.py" build/ep01/stage build/ep01/preview combined
+```
+
+Trong lệnh ghép, chỉ thay đối số thư mục stage bằng build/ep01/preview và chọn tên MP4 mới. Dùng nguồn insert và âm thanh cũ. Công cụ đọc riêng 1–360 và 501–740 qua image2pipe để FFmpeg không dò 0361 trong stage. Lọc riêng từng ảnh RGB, không trộn thời gian giữa các frame. Chế độ combined dùng median 3×3 rồi bilateral. Có thể thử riêng median hoặc bilateral. Không dùng thư mục đã lọc để tiếp tục render.
+
+### Đo lại trên Stage gốc
+
+Dùng Stage.blend từ studio/stage.py của main 83b8a0c, không marker, không diễn xuất. Đo bằng Blender 4.3.2 Cycles CPU, FFmpeg 7.1.6. Bản Blender thử không có tùy chọn OpenImageDenoise trong Cycles. Chỉ bước so sánh CSV cần NumPy và Pillow ngoài Python.
+
+```sh
+tools=episodes/EP01/integration
+blender --disable-autoexec -b build/studio/Stage.blend --python-exit-code 1 \
+  -P "$tools/sample_views.py" -- build/views
+python3 "$tools/compare_views.py" build/views > build/quality.csv
+```
+
+20 ảnh 320×180 trên 01_Hero, 08_Crayon, 09_Mia, 10_Leo. Trung bình đều bốn góc, seed 7 so với 64 mẫu seed 101 độc lập. MAE tính theo kênh RGB 8 bit sau biến đổi màu, càng nhỏ càng gần tham chiếu. Cột biên chỉ lấy các pixel có ít nhất một kênh lệch ≥48 so với hàng xóm ngang hoặc dọc trên ảnh tham chiếu. Thời gian trung vị từ samples.json tính cả ghi PNG và tất cả seed cùng số mẫu, chưa tính lọc.
+
+| Mẫu | Giây/ảnh | MAE gốc | MAE combined | MAE biên gốc | MAE biên combined |
+|---|---:|---:|---:|---:|---:|
+| 1 | 1,04 | 51,44 | 25,08 | 63,95 | 43,05 |
+| 4 | 1,39 | 20,72 | 9,03 | 30,79 | 17,92 |
+| 8 | 2,77 | 14,02 | 7,18 | 21,29 | 15,23 |
+
+Ở 4 mẫu, MAE giữa seed 7 và 19 trên cùng cảnh tĩnh giảm từ 27,96 xuống 8,38. Đây là độ nhạy với nhiễu ở ảnh tĩnh. Chưa đo nhấp nháy trên chuyển động. Ảnh 64 mẫu vẫn có nhiễu. Có thể thử 4 mẫu combined để duyệt nhịp, nhưng tóc và nét nhỏ bị mềm. Duyệt chấm sáp, mắt và môi trên ảnh gốc nhiều mẫu. Cần đo lại khi đổi kích thước, ánh sáng hoặc máy.
+
+Ngày 26/12/2026, 5 kiểm thử đạt. Lặp bốn ảnh 4 mẫu seed 7 thành 600 PNG thử, lọc mất 14,47 giây. Giải mã 600/600 ảnh trùng từng pixel với kết quả lọc trực tiếp bốn ảnh bằng rawvideo, kể cả hai bên insert. Không phải 600 tư thế khác nhau.
