@@ -242,3 +242,18 @@ Tìm dòng EP01_MOTION trong stdout. Công cụ đọc transform đã được B
 - Với ba vị trí liên tiếp, đo độ lớn của p[t+1] − 2p[t] + p[t−1]. Mỗi mục trả số bộ ba hợp lệ, RMS và tối đa năm đỉnh khác 0 theo frame giữa. Không nối qua insert. Tọa độ thế giới vẫn đo qua cú cắt để phát hiện đổi tư thế. Hình chiếu theo pixel bỏ bộ ba qua marker camera, đổi camera hoặc có điểm ngoài khung hay khoảng cắt gần/xa. RMS null là thiếu mẫu.
 - Kiểm tra lại quanh đỉnh ở tốc độ thường. Nếu chỉ số pixel cao mà tọa độ thế giới ổn định, kiểm tra chuyển động máy và tiêu cự. Kiểm tra cả key và nhịp diễn nếu cả hai cùng cao. Không dùng một ngưỡng chung để loại cú nhảy hoặc tiếp đất có chủ ý. Phép chiếu chưa xét che khuất, crop hay hậu kỳ. Không đo xoay tại chỗ nếu tâm theo dõi đứng yên.
 - Ngày 26/12/2026, main 83b8a0c ở 960×540 cho RMS bằng 0 với các track đủ mẫu. Fixture dịch cổ tay trái Leo 0,04 đơn vị trong một frame, đổi camera tại 150 và thêm dịch chuyển riêng trong insert. Đỉnh đúng frame 100 ở cả hai hệ (0,0800 đơn vị/frame² và 37,77 px/frame²). Cổ tay có 596 bộ ba thế giới và 594 bộ ba chiếu. Đây là phép thử chẩn đoán trên Stage tĩnh và chuyển động giả lập.
+
+## Ghép thoại vào bản thử
+
+Chạy sau khi kiểm tra edit.mp4 và Foley gốc. Dùng Python 3, FFmpeg và ffprobe. Lệnh này giữ nguyên hình H.264 và **thay toàn bộ âm thanh** bằng Foley gốc ở giây 18 cùng các câu thoại được liệt kê. Không dùng với bản đã mix nhạc hay hiệu ứng khác cần giữ. Ví dụ dưới đây dùng hai khoảng thử ở biên, không phải mốc thoại đã duyệt. Chỉ dùng WAV cục bộ được phép sử dụng.
+
+```sh
+tools=episodes/EP01/integration
+python3 -m unittest discover -s "$tools" -p test_dub_preview.py -v
+python3 "$tools/dub_preview.py" build/ep01/edit.mp4 build/ep01/foley.wav build/ep01/review.mov \
+  --line 351 360 build/ep01/before.wav --line 501 510 build/ep01/after.wav
+```
+
+- Mỗi --line gồm frame đầu, frame cuối tính cả hai và tệp WAV mono 48 kHz PCM16. Đây là đầu vào riêng của Codex, không quy định schema cho acting. Một frame tương ứng 2.400 mẫu. Clip phát từ đầu khoảng, được ngắn hơn khoảng. Từ chối clip im hoàn toàn, quá dài dù chỉ một mẫu, chồng tiếng gây tràn PCM16 hoặc khoảng thoại giao 361–500. Không tự kéo giãn hay cắt câu.
+- Chọn tên mới đuôi .mov để nhận PCM và so từng mẫu sau giải mã. Vùng mẫu [864000, 1200000) giữ đúng 336.000 mẫu Foley. Đuôi .mp4 tạo bản xem AAC có nén mất dữ liệu, có thể lan âm rất ngắn ở biên. Cả hai kiểm tra 740 mốc PTS, thời lượng và định dạng. Không tự ghi đè tệp. Không nhận diện lời nói bên trong Foley, kiểm tra đủ câu, âm lượng cảm nhận hay khớp môi.
+- 26/12/2026, Python 3.12.16 và FFmpeg 7.1.6. 8 kiểm thử đạt. Thử thêm trên bản 192×108 của lần kiểm tra nhịp với 4 góc Stage tĩnh lặp và insert main. Đặt 7 tín hiệu nhiễu thử dài 10 frame ở 1, 81, 181, 351, 501, 576 và 731. Cả hai tệp giữ nguyên byte luồng H.264 khi trích xuất. PCM trùng toàn bộ bản phối. Với AAC, đỉnh tương quan tròn của từng khoảng thử và Foley lệch 0 mẫu, tương quan Foley tại vị trí gốc 0,99557. Chưa thử bằng giọng thật.
