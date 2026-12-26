@@ -302,3 +302,25 @@ Sau khi ghép diễn xuất, thay đường dẫn ở lệnh đầu bằng bản
 Mặt bàn Studio phải là khối lồi kín có pháp tuyến hướng ra ngoài. Kiểm tra điểm trên lưới có thể bỏ sót giao cạnh giữa các đỉnh hoặc va chạm giữa hai hình. Không kiểm tra giấy, chân bàn hay độ bám tay. Ngưỡng chỉ phục vụ duyệt bản thử.
 
 Blender 4.3.2 trên Stage gốc 83b8a0c không phát hiện vi phạm. Bài thử đặt ngón tay phải Leo xuyên 6 mm ở 100, 361 và 500. Báo cáo mặc định chỉ bắt hình 100. Quét trực tiếp hai mốc insert xác nhận lỗi thử thực sự có mặt. Bài thử cũng kiểm tra góc bo, khối nằm hoàn toàn bên trong và việc trả lại frame cùng subframe ban đầu.
+
+## Đo tay Leo bám mép giấy
+
+Dùng tệp thử riêng trên Stage gốc từ thư mục gốc repo. Tiến trình thử tạo tấm nghiêng độc lập và tạm gắn tay vào tấm trong bộ nhớ để có chuyển động chuẩn. Không lưu lại cảnh này.
+
+```sh
+blender -b -t 4 --disable-autoexec build/studio/Stage.blend --python-exit-code 1 -P episodes/EP01/integration/test_scene_grip.py
+```
+
+Sau khi có diễn xuất trên bản có WhitePaper và EP01.PaperGrip, chạy lệnh dưới với đường dẫn đến cảnh đã ghép. Không dùng Stage tĩnh để kết luận tay đã nắm giấy.
+
+```sh
+blender -b --disable-autoexec "$SCENE" --python-exit-code 1 -P episodes/EP01/integration/audit_grip.py
+```
+
+Mặc định theo tay phải Leo từ 565 đến hết 612. Có thể gọi `scan(scene, wrist="Leo.R.Wrist", start=565, end=612)` với khoảng nắm thực tế sau khi chốt diễn xuất. Chạy riêng từng lần nắm nếu nhân vật chủ động thả hoặc đổi ngón. Không cần đổi dữ liệu của acting.
+
+- Tại hình đầu, chọn bề mặt ngón gần marker nhất rồi theo cùng một điểm trong hệ tọa độ ngón. Đo trên lưới và biến đổi đã đánh giá từng hình. Nếu ban đầu tay chưa chạm hoặc marker lệch giấy, anchored là false và slip_mm là null. Kiểm tra lại thời điểm bắt đầu.
+- Ngưỡng duyệt thử là 2 mm cho khoảng hở và độ xuyên, 3 mm cho độ trượt dọc mặt giấy, 0,5 mm cho khoảng cách marker tới tờ giấy. Khoảng cách âm khi marker nằm trong ngón. min_gap_mm xét cả năm ngón để phát hiện ngón khác xuyên điểm nắm. Có cờ lỗi thì in JSON rồi trả mã lỗi.
+- Phép đo giả định năm ngón cứng, lồi, pháp tuyến hướng ra ngoài như Stage. Chỉ đo tại điểm nắm, không loại trừ giao nhau ở phần còn lại của giấy hoặc lòng bàn tay.
+
+Trên Blender 4.3.2, 48 hình theo tấm nghiêng đạt. Bài thử bắt hở 8 mm tại 569, trượt 5 mm tại 571 dù khoảng hở chỉ 0,85 mm, xuyên khoảng 4,90 mm tại 573 và marker cách tấm 4 mm trong phép thử riêng. Chưa kiểm tra trên cảnh ghép thật.
