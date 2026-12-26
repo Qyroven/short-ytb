@@ -65,7 +65,7 @@ blender -b Stage.blend --disable-autoexec --python-exit-code 1 -P ../../episodes
 blender -b Stage.blend --disable-autoexec --python-exit-code 1 -P ../../episodes/EP01/integration/paper_props.py
 ```
 
-Dùng PaperStage.blend làm bản sao có đạo cụ, hoặc gọi một lần `paper_props.apply(scene, dot_frame=254)` trên Stage mới trước bước diễn xuất. Không áp dụng cả hai. Hàm từ chối ghi đè hoạt ảnh NightPaper có sẵn. Các mốc sau là đề xuất dựng thử trên nhánh Codex. Đơn vị mét theo tọa độ thế giới khi Desk ở gốc.
+PaperStage.blend là bản trung gian. Để nâng giấy và tránh nét sáp xuyên tờ xanh, tiếp tục với LiftStage.blend bên dưới trước khi ghép diễn xuất. Nếu dựng trong bộ nhớ, gọi một lần `paper_props.apply(scene, dot_frame=254)` trên Stage mới, sau đó gọi paper_lift.apply(scene). Không chạy lại paper_props trên bản đã có đạo cụ. Hàm từ chối ghi đè hoạt ảnh NightPaper có sẵn. Các mốc sau là đề xuất dựng thử trên nhánh Codex. Đơn vị mét theo tọa độ thế giới khi Desk ở gốc.
 
 | Frame | Đạo cụ và điểm cần khớp |
 |---|---|
@@ -81,3 +81,44 @@ Dùng PaperStage.blend làm bản sao có đạo cụ, hoặc gọi một lần 
 Kiểm thử lấy mẫu cả 600 frame phòng vẽ, kiểm tra trạng thái hiện/ẩn, hộp bao tờ xanh với đạo cụ tĩnh dưới Desk và điểm neo của nét vẽ. Bài thử insert kiểm tra chấm theo giấy ở 140 frame, vị trí Bút hai đầu và đường sao. Dùng khung hình đầu/cuối để đối chiếu tỷ lệ 1:10 trên mặt giấy, không giả định hai camera trùng nhau.
 
 Cần duyệt lại với diễn xuất thực. Module không chỉnh Crayon, tay, góc nghiêng giấy trắng, camera hay thoại. Kiểm tra va chạm khi nhấc giấy, hướng nhìn, độ rõ của hai ngôi sao trong góc máy thật và vị trí Bút ở cả hai điểm cắt. Không tái sử dụng ảnh cũ chỉ vì số frame khớp.
+
+## Nâng mép giấy trắng và đo ngòi Bút
+
+Dùng Blender 4.3.2 trong build/studio sau khi tạo PaperStage.blend ở bước trên. Tên LiftStage.blend phải còn trống. Dùng LiftStage.blend làm đầu vào cho diễn xuất và camera khi các module đã sẵn sàng.
+
+```sh
+blender -b PaperStage.blend --disable-autoexec --python-exit-code 1 -P ../../episodes/EP01/integration/paper_lift.py
+blender -b LiftStage.blend --disable-autoexec --python-exit-code 1 -P ../../episodes/EP01/integration/check_paper_lift.py
+```
+
+Bài thử thứ hai đọc lại bản sao đã lưu. Nó kiểm tra giao mặt tam giác của hai tờ và hai nét sáp trên tờ trắng với giấy xanh trong 600 frame phòng vẽ, đo khoảng cách tới mặt bàn và điểm nắm. Bốn tư thế thử của Bút chỉ được đặt trong bộ nhớ. Bài thử không ghi đè diễn xuất.
+
+### Mép giấy
+
+WhitePaper và NightPaper chỉ cách nhau 1 mm theo chiều cao. Nét sáp hình ống ban đầu xuyên qua tờ xanh khi hai tờ chồng lên nhau. Bước nâng giấy giảm độ nổi của nét và bóng theo Z, giữ nguyên chiều rộng trên mặt giấy. Đường gập ở x = 0,054 m trong hệ Desk. Chỉ phần bên phải đường này đi theo EP01.PaperHinge. Không xoay cả WhitePaper vì phần còn lại vẫn nằm dưới NightPaper.
+
+Lịch đề xuất cho Leo dựa trên đường trượt hiện tại. EP01.PaperGrip là điểm tham chiếu cho tay. Đọc matrix_world.translation của nó sau scene.frame_set ở từng frame. Không tự động di chuyển tay hoặc gắn cổ tay vào mặt giấy.
+
+| Frame | Góc nâng | Điểm nắm thế giới (m) |
+|---|---:|---|
+| 565 | 0° | (0,2321, −0,0291, 0,5555) |
+| 570 | 6° | (0,2308, −0,0291, 0,5741) |
+| 575–594 | 12° | (0,2277, −0,0291, 0,5925) |
+| 612 | 0° | (0,2321, −0,0291, 0,5555) |
+
+Nếu thay vị trí đạo cụ, hình học hay nhịp trượt, cần tính lại đường gập và kiểm tra lại. Đây là mô hình gập cứng có một trục. Chưa kiểm tra va chạm ngón tay hay lực uốn của giấy.
+
+### Ngòi Bút
+
+Trong Blender, thêm episodes/EP01/integration vào sys.path và gọi ở frame cần kiểm tra.
+
+```python
+from tip_contact import measure
+scene.frame_set(254)
+hit = measure(scene)
+print(hit.gap_mm, hit.miss_mm, hit.tilt_deg, hit.correction_world)
+```
+
+Công cụ chỉ đọc. gap_mm dương là còn hở, âm là xuyên mặt giấy. miss_mm là độ lệch ngang so với tâm chấm. correction_world là lượng tịnh tiến theo tọa độ thế giới, đơn vị mét, với hướng Bút hiện tại. Công cụ đo bề mặt ngòi sau bevel trên rig cao 184 mm và từ chối tư thế thân chạm trước ngòi.
+
+Mặt NightPaper ở z = 0,5615 m, thấp hơn tâm khối sáp 1 mm. Với Bút lật thẳng xuống ở 254, gốc Crayon cần ở (0,089, −0,186, 0,7455) m. Nếu nghiêng thì đo lại theo vành ngòi. Cần duyệt chuyển động trước và sau khi chạm cùng thời điểm lộ chấm, tránh để Bút che chấm quá lâu.
