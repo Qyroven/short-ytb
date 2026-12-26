@@ -271,3 +271,19 @@ blender -b --disable-autoexec build/stage/Stage.blend --python-exit-code 1 -P "$
 - Báo cáo EP01_JOINTS kiểm tra tám chuỗi khớp tại 1–360 và 501–740. Chiều dài chuẩn lấy từ pivot trong studio/stage.py. Sai lệch trên 1 mm làm lệnh thất bại. Đây là ngưỡng thử cho rig cứng, cần xem lại nếu chủ động co giãn hoặc đổi tỷ lệ rig.
 - Với mỗi chuỗi, bend_steps xếp hạng năm thay đổi lớn nhất của vector từ trung điểm hai đầu tới khớp giữa. Bỏ nhiễu dưới hoặc bằng 0,01 mm. to_frame là frame sau trong cặp. Kiểm tra hình ở cả hai phía kể cả khi cổ tay hoặc mắt cá đứng yên. Có 598 cặp, không nối 360 với 501. Chuyển động nhanh có chủ ý cũng có thể hiện trong danh sách, không tự động kết luận lỗi.
 - Thử bằng bản Stage gốc chưa có diễn xuất trong tiến trình Blender riêng. Thay audit_joints.py trong lệnh trên bằng fixture_joints.py. Fixture chỉ sửa trong RAM. Khuỷu trái Mia đảo tại 100 và trở lại ở 101, hai đầu giữ nguyên. Cẳng chân phải Leo dài thêm 20 mm ở 300. Xoay gốc và thay đổi trong insert không được báo nhầm.
+
+## Kiểm tra vật che mắt
+
+Từ gốc repo, dùng bản dựng Stage đã kiểm tra. Lệnh đầu chọn các mốc xem thử, bỏ cả phần từ `--` cuối dòng để quét 600 frame phòng vẽ. Lệnh thứ hai dùng riêng trên Stage gốc chưa diễn hoạt, thêm vật chắn trong bộ nhớ, không lưu cảnh.
+
+```sh
+D=episodes/EP01/integration
+blender -b --disable-autoexec build/stage/Stage.blend --python-exit-code 1 -P "$D/audit_eyes.py" -- 1 360 501 740
+blender -b --disable-autoexec build/stage/Stage.blend --python-exit-code 1 -P "$D/test_scene_eyes.py"
+```
+
+Đọc JSON sau EP01_EYES. Mỗi đồng tử có năm điểm thử gồm tâm và bốn điểm lệch 45% bán kính cục bộ. Dò tia từ mặt phẳng cắt gần của camera phối cảnh đến từng điểm trong cảnh đã cập nhật. Không nhận frame 361–500.
+
+- eye đếm tia gặp đồng tử hoặc vật cùng nhóm mắt, gồm cả phản quang và lòng trắng. blocked ghi tên vật khác gặp trước. outside là điểm ngoài khung hoặc ngoài khoảng cắt. miss là tia không chạm vật.
+- Chỉ xem các mắt cần thấy trong shot. So lại hình và cue chớp mắt trước khi kết luận. Cảnh quay sau lưng, nháy mắt và cận Bút có thể cố ý giấu mắt.
+- Kết quả phản ánh hình học viewport, không xét vật liệu trong suốt, khác biệt hiển thị khi render, crop hậu kỳ hay mờ chuyển động. Không đo hướng nhìn và không đảm bảo toàn bộ mắt đều rõ.
