@@ -66,6 +66,8 @@ blender -b Stage.blend --python-exit-code 1 -P episodes/EP01/camera/validate.py
 | **Cycles CPU** (`1920x1080`, 32 samples, OIDN) | **25.96 s** | 3.56 GB | ~259.6 phút (~4.3 giờ) | ~320.2 phút | Ánh sáng phản xạ & bóng tiếp xúc rất mịn (chuẩn phát hành) |
 | **Eevee** (`1920x1080`, 32 samples) | **2.57 s** | 3.60 GB | **~25.7 phút** | **~31.7 phút** | Nhanh gấp 10x, sắc nét, lý tưởng cho animatic & kiểm tra chuyển động |
 | **Cycles Metal GPU (headless `-b`)** | *Treo > 120s* | — | — | — | Bị đứng ở bước khởi tạo kernel Metal/OIDN trong chế độ headless CLI; cần kiểm tra thêm ở chế độ GUI/trình biên dịch shader hoặc dùng CPU/Eevee cho batch CLI. |
+| **Colab Pro Tesla T4** (`OPTIX`, Blender 4.3.2, `960x540`, 16s, OIDN) | **13.72 s** | — | ~137.2 phút | ~169.2 phút | Đã đo thực tế trên Colab Pro (`Untitled15.ipynb`), tự tạo và lưu ảnh vào `/MyDrive/short-ytb-renders/`. |
+| **Colab Pro Tesla T4** (`OPTIX`, Blender 4.3.2, `1920x1080`, 32s, OIDN) | **42.97 s** | — | ~429.7 phút | ~530.0 phút | Chậm do OIDN mặc định chạy trên 2 vCPU của máy chủ T4 (tăng lên 64s chỉ mất `48.73s`). Khuyến nghị bật `scene.cycles.denoiser = 'OPTIX'` (GPU denoiser) hoặc chọn L4 GPU khi render hàng loạt trên Colab. |
 
 ---
 
