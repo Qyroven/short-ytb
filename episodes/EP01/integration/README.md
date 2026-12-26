@@ -257,3 +257,17 @@ python3 "$tools/dub_preview.py" build/ep01/edit.mp4 build/ep01/foley.wav build/e
 - Mỗi --line gồm frame đầu, frame cuối tính cả hai và tệp WAV mono 48 kHz PCM16. Đây là đầu vào riêng của Codex, không quy định schema cho acting. Một frame tương ứng 2.400 mẫu. Clip phát từ đầu khoảng, được ngắn hơn khoảng. Từ chối clip im hoàn toàn, quá dài dù chỉ một mẫu, chồng tiếng gây tràn PCM16 hoặc khoảng thoại giao 361–500. Không tự kéo giãn hay cắt câu.
 - Chọn tên mới đuôi .mov để nhận PCM và so từng mẫu sau giải mã. Vùng mẫu [864000, 1200000) giữ đúng 336.000 mẫu Foley. Đuôi .mp4 tạo bản xem AAC có nén mất dữ liệu, có thể lan âm rất ngắn ở biên. Cả hai kiểm tra 740 mốc PTS, thời lượng và định dạng. Không tự ghi đè tệp. Không nhận diện lời nói bên trong Foley, kiểm tra đủ câu, âm lượng cảm nhận hay khớp môi.
 - 26/12/2026, Python 3.12.16 và FFmpeg 7.1.6. 8 kiểm thử đạt. Thử thêm trên bản 192×108 của lần kiểm tra nhịp với 4 góc Stage tĩnh lặp và insert main. Đặt 7 tín hiệu nhiễu thử dài 10 frame ở 1, 81, 181, 351, 501, 576 và 731. Cả hai tệp giữ nguyên byte luồng H.264 khi trích xuất. PCM trùng toàn bộ bản phối. Với AAC, đỉnh tương quan tròn của từng khoảng thử và Foley lệch 0 mẫu, tương quan Foley tại vị trí gốc 0,99557. Chưa thử bằng giọng thật.
+
+## Kiểm tra khuỷu tay và đầu gối
+
+Dùng sau khi dựng Stage và sau khi áp dụng diễn xuất đã duyệt. Kiểm tra trong không gian thân trên đối với tay và gốc nhân vật đối với chân. Góc máy và dịch chuyển toàn thân không làm thay đổi số đo. Từ gốc repo, thay đường dẫn tới bản dựng nếu cần.
+
+```sh
+D=episodes/EP01/integration
+python3 -m unittest discover -s "$D" -p test_audit_joints.py
+blender -b --disable-autoexec build/stage/Stage.blend --python-exit-code 1 -P "$D/audit_joints.py"
+```
+
+- Báo cáo EP01_JOINTS kiểm tra tám chuỗi khớp tại 1–360 và 501–740. Chiều dài chuẩn lấy từ pivot trong studio/stage.py. Sai lệch trên 1 mm làm lệnh thất bại. Đây là ngưỡng thử cho rig cứng, cần xem lại nếu chủ động co giãn hoặc đổi tỷ lệ rig.
+- Với mỗi chuỗi, bend_steps xếp hạng năm thay đổi lớn nhất của vector từ trung điểm hai đầu tới khớp giữa. Bỏ nhiễu dưới hoặc bằng 0,01 mm. to_frame là frame sau trong cặp. Kiểm tra hình ở cả hai phía kể cả khi cổ tay hoặc mắt cá đứng yên. Có 598 cặp, không nối 360 với 501. Chuyển động nhanh có chủ ý cũng có thể hiện trong danh sách, không tự động kết luận lỗi.
+- Thử bằng bản Stage gốc chưa có diễn xuất trong tiến trình Blender riêng. Thay audit_joints.py trong lệnh trên bằng fixture_joints.py. Fixture chỉ sửa trong RAM. Khuỷu trái Mia đảo tại 100 và trở lại ở 101, hai đầu giữ nguyên. Cẳng chân phải Leo dài thêm 20 mm ở 300. Xoay gốc và thay đổi trong insert không được báo nhầm.
