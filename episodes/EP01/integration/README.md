@@ -210,3 +210,18 @@ python3 "$tools/compare_views.py" build/views > build/quality.csv
 Ở 4 mẫu, MAE giữa seed 7 và 19 trên cùng cảnh tĩnh giảm từ 27,96 xuống 8,38. Đây là độ nhạy với nhiễu ở ảnh tĩnh. Chưa đo nhấp nháy trên chuyển động. Ảnh 64 mẫu vẫn có nhiễu. Có thể thử 4 mẫu combined để duyệt nhịp, nhưng tóc và nét nhỏ bị mềm. Duyệt chấm sáp, mắt và môi trên ảnh gốc nhiều mẫu. Cần đo lại khi đổi kích thước, ánh sáng hoặc máy.
 
 Ngày 26/12/2026, 5 kiểm thử đạt. Lặp bốn ảnh 4 mẫu seed 7 thành 600 PNG thử, lọc mất 14,47 giây. Giải mã 600/600 ảnh trùng từng pixel với kết quả lọc trực tiếp bốn ảnh bằng rawvideo, kể cả hai bên insert. Không phải 600 tư thế khác nhau.
+
+## Kiểm tra nhịp và điểm cắt sau khi ghép
+
+Dùng Python 3 có NumPy, Pillow, FFmpeg và ffprobe. Truyền đúng thư mục PNG đã dùng để ghép, kể cả khi dùng bản đã lọc. Ví dụ từ gốc repo, đổi tên đầu ra cho khớp với lệnh ghép của bạn.
+
+```sh
+tools=episodes/EP01/integration
+python3 -m unittest discover -s "$tools" -p test_audit_edit.py -v
+python3 "$tools/audit_edit.py" build/ep01/edit.mp4 build/ep01/stage build/ep01/frames --foley build/ep01/foley.wav
+```
+
+- Đòi hai luồng bắt đầu tại 0 và dài 37 giây, audio 48 kHz. Kiểm tra từng PTS video với phân số chính xác (n−1)/20. Giải mã không bù hình. Đối chiếu 740 hình với PNG phòng vẽ đánh số toàn cục và insert đánh số cục bộ 1–140. Báo riêng sai số RGB ở 360/361 và 500/501.
+- So sánh sau khi thu nhỏ 96×54. Ngưỡng thử --tolerance 6 trên thang 0–255 có thể cần hiệu chỉnh theo bộ mã hóa và cách đổi màu. Sai số nhỏ không đảm bảo nhận ra hai ảnh gần giống hoặc mất chấm sáp nhỏ. Các cặp hình có sai khác trung bình dưới 1 được đếm để xem lại, bỏ qua hai điểm cắt. Không tự kết luận tư thế giữ yên là lỗi.
+- Chỉ dùng --foley với bản ghép riêng hiệu ứng. So sánh với WAV mono PCM16 48 kHz dài 7 giây, tìm độ trễ trong phạm vi ±1 giây quanh giây 18. Chấp nhận lệch tối đa 48 mẫu và tương quan tại giây 18 từ 0,80. Với bản có thoại bỏ tùy chọn này. Không phát hiện lời nói hay kiểm chứng đồng bộ môi.
+- Ngày 26/12/2026, 7 kiểm thử đạt. Thử độc lập với Blender 4.3.2 trên main 83b8a0c và FFmpeg 7.1.6. Ghép 140 ảnh insert mới 192×108 với 600 hình thử từ 4 góc Stage tĩnh lặp, H.264 CRF 16 và Foley AAC. Đủ 740 PTS, MAE tối đa 4,5051. Lần lượt ở bốn hình biên là 4,1350 / 1,8731 / 3,2360 / 4,3123. Foley lệch 0 mẫu, tương quan 0,99468. Hai bản lỗi riêng bị từ chối đúng khi lặp hình trước tại 361 và 501, hoặc khi trễ tiếng 2.400 mẫu. Chưa kiểm tra liên tục tư thế hoặc góc máy giữa các cảnh thật.
